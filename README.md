@@ -1,4 +1,4 @@
-# NHL xGOT-lite
+# NHL Expected Goal on Target-Lite (xGOT)
 
 **Live app: [nhl-xgot-lucapfi.streamlit.app](https://nhl-xgot-lucapfi.streamlit.app/)**
 
