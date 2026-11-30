@@ -1,0 +1,49 @@
+{
+  "test_season": 2025,
+  "two_stage_logit": {
+    "stage1_on_net": {
+      "n": 111066,
+      "base_rate": 0.653,
+      "mean_pred": 0.6793,
+      "log_loss": 0.6272,
+      "auc": 0.6109,
+      "brier": 0.2187
+    },
+    "stage2_xgot_lite": {
+      "n": 72525,
+      "base_rate": 0.1044,
+      "mean_pred": 0.1064,
+      "log_loss": 0.2923,
+      "auc": 0.7603,
+      "brier": 0.0854
+    },
+    "xg_all_attempts": {
+      "n": 111066,
+      "base_rate": 0.0682,
+      "mean_pred": 0.072,
+      "log_loss": 0.2189,
+      "auc": 0.7651,
+      "brier": 0.0593
+    }
+  },
+  "baseline_dist_angle": {
+    "stage2_xgot_lite": {
+      "n": 72525,
+      "base_rate": 0.1044,
+      "mean_pred": 0.103,
+      "log_loss": 0.3042,
+      "auc": 0.7188,
+      "brier": 0.0884
+    }
+  },
+  "gradient_boosting": {
+    "stage2_xgot_lite": {
+      "n": 72525,
+      "base_rate": 0.1044,
+      "mean_pred": 0.1061,
+      "log_loss": 0.2891,
+      "auc": 0.7666,
+      "brier": 0.0845
+    }
+  }
+}
