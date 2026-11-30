@@ -2,7 +2,61 @@
 
 Expected goals on target, rebuilt for hockey from the public NHL API.
 
+**Live app: [nhl-xgot-lucapfi.streamlit.app](https://nhl-xgot-lucapfi.streamlit.app/)**
+
 This is **not** football xGOT. The NHL's public data can't support real xGOT. This README explains why, what the model does instead, the exact formula, and how well it holds up.
+
+---
+
+## The app
+
+[nhl-xgot-lucapfi.streamlit.app](https://nhl-xgot-lucapfi.streamlit.app/) runs the fitted model in four tabs.
+
+![Shot simulator](docs/shot-simulator.png)
+
+### Shot simulator
+
+Set up a shot and the app scores it.
+
+- **Inputs:**
+  - Two sliders place the puck: feet out from the goal line (negative = behind the net) and feet left/right of the net.
+  - Shot type.
+  - What happened just before: nothing special, rebound, rush, turnover or faceoff.
+  - Seconds since that event, plus the rebound angle change for rebounds.
+  - Strength and score state.
+- **Outputs:**
+  - **xGOT-lite:** the chance of a goal if the shot reaches the net.
+  - **P(on net):** the chance the attempt reaches the net.
+  - **xG (pre-shot):** the two multiplied, i.e. the chance of a goal before you know whether it hits the net.
+  - Under the numbers: the shot's distance, its angle, and how many degrees of the net mouth the shooter can see.
+- **Rink:**
+  - A heat map of xGOT-lite at every spot in the offensive zone, using the same settings. The colour scale tops out at 30%.
+  - The puck, with dotted lines to the posts showing the shooting window.
+  - Hover anywhere to read the value.
+
+With the default settings (a wrist shot 20 ft out and 8 ft off-centre, 5v5, tied, nothing special 10 s before), the app gives **xGOT-lite 18.5%, P(on net) 70.9%, xG 13.1%**.
+
+### Goalies (GSAx)
+
+Goals saved above expected for 2025-26, for the 65 goalies with ≥ 500 shots on net:
+
+- A bar chart of the top 10 and bottom 10.
+- A full sortable table: shots on net, goals allowed, xGOT, GSAx, GSAx per 100 shots, Sv% and expected Sv%.
+
+### Shooters
+
+The 481 skaters with ≥ 100 unblocked attempts in 2025-26, with a name filter. Columns:
+
+- attempts
+- on net vs expected on net
+- goals vs xG
+- goals − xG, split into **accuracy added** and **finishing added**
+
+### How it works
+
+The formulas, the out-of-sample test table, and what the final model was fit on.
+
+### Run it locally
 
 ```bash
 pip install -r requirements.txt
@@ -183,7 +237,7 @@ Almost all of the gap comes from finishing; accuracy rarely moves more than ±3 
 
 ---
 
-## Things that will surprise you
+## Surprising Findings
 
 - **A rebound one second after the first shot almost never goes in.** Scoring rate on net, by seconds after a teammate's shot on goal:
 
@@ -203,38 +257,5 @@ Almost all of the gap comes from finishing; accuracy rarely moves more than ±3 
 3. **No pre-shot movement.** The public feed has no pass data (no cross-ice passes before the shot), screens or shooter handedness. `t` and the context flags are rough stand-ins.
 4. **Scorekeeper bias by rink isn't corrected.** Some arenas log shots closer to or farther from the net than others.
 5. **Miss logging changes year to year.** This mostly affects stage 1.
-
-## Next steps
-
-- Add shooter and goalie random effects to stage 2: `logit p = Xβ + u_shooter − v_goalie`, with both pulled toward zero for small samples. The many shooter-goalie matchups give the model enough to start separating finishing from goaltending.
-- Rink-bias correction: adjust each arena's distance distribution to match the league's.
-- Look up shooter handedness for an off-wing term.
-- Use post and crossbar misses for a separate "near miss" accuracy measure.
-
----
-
-## Rebuild from scratch
-
-```bash
-pip install -r requirements.txt
-python -m xgot.fetch --seasons 2023 2024 2025   # ~3,900 API calls, ~50 MB cached in data/raw (gitignored)
-python -m xgot.features                         # -> data/shots.parquet
-python -m xgot.train --test-season 2025         # -> models/xgot_model.json, reports/metrics.json, calibration.csv, coefficients.csv
-python -m xgot.leaderboards --season 2025       # -> reports/goalies_2025_26.csv, shooters_2025_26.csv
-streamlit run app.py
-```
-
-## Layout
-
-```
-app.py                  Streamlit app: shot simulator on a rink, goalie GSAx, shooter split, method
-xgot/fetch.py           Downloads and caches play-by-play
-xgot/features.py        One row per unblocked attempt: geometry, context, strength, score
-xgot/model.py           Splines, design matrix, two-stage scorer (numpy only)
-xgot/train.py           Fit, held-out test, benchmarks, save model
-xgot/leaderboards.py    GSAx and accuracy/finishing tables
-models/xgot_model.json  Fitted coefficients and knots
-reports/                Metrics, calibration, coefficients, 2025-26 tables
-```
 
 The data comes from the NHL's public, undocumented web API. This project is not affiliated with the NHL.
