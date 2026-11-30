@@ -1,16 +1,12 @@
 # NHL xGOT-lite
 
-Expected goals on target, rebuilt for hockey from the public NHL API.
-
 **Live app: [nhl-xgot-lucapfi.streamlit.app](https://nhl-xgot-lucapfi.streamlit.app/)**
-
-This is **not** football xGOT. The NHL's public data can't support real xGOT. This README explains why, what the model does instead, the exact formula, and how well it holds up.
 
 ---
 
 ## The app
 
-[nhl-xgot-lucapfi.streamlit.app](https://nhl-xgot-lucapfi.streamlit.app/) runs the fitted model in four tabs.
+[nhl-xgot-lucapfi.streamlit.app](https://nhl-xgot-lucapfi.streamlit.app/)
 
 ![Shot simulator](docs/shot-simulator.png)
 
