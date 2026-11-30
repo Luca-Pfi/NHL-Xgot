@@ -48,19 +48,6 @@ The 481 skaters with ≥ 100 unblocked attempts in 2025-26, with a name filter. 
 - goals vs xG
 - goals − xG, split into **accuracy added** and **finishing added**
 
-### How it works
-
-The formulas, the out-of-sample test table, and what the final model was fit on.
-
-### Run it locally
-
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-The fitted model and the 2025-26 tables are committed, so the app runs straight away.
-
 ---
 
 ## Why it isn't real xGOT
@@ -206,45 +193,6 @@ Here `on` and `goal` are 0 or 1 for each attempt. The split is exact algebra, no
 
 - **Accuracy added:** extra goals from hitting the net more often than expected, valued at each shot's xGOT.
 - **Finishing added:** extra goals from beating the goalie more often than expected once on net.
-
-### Per-season re-anchoring
-
-The final model is pooled over three seasons. For a one-season table, both stages are shifted by a single constant on the logit scale, chosen so that the league totals match reality: expected shots on net equal actual shots on net, and xGOT equals actual goals. That makes league-wide GSAx sum to zero.
-
-### 2025-26 examples
-
-Full tables: [`reports/goalies_2025_26.csv`](reports/goalies_2025_26.csv) (65 goalies with ≥ 500 shots on net) and [`reports/shooters_2025_26.csv`](reports/shooters_2025_26.csv) (481 skaters with ≥ 100 attempts).
-
-| Goalie | Shots on net | GA | xGOT | GSAx |
-|---|---|---|---|---|
-| Logan Thompson | 1,586 | 140 | 171.2 | +31.2 |
-| Ilya Sorokin | 1,529 | 144 | 169.5 | +25.5 |
-| Andrei Vasilevskiy | 1,485 | 132 | 155.4 | +23.4 |
-| … | | | | |
-| Jordan Binnington | 1,009 | 128 | 102.3 | −25.7 |
-
-| Shooter | Attempts | Goals | xG | Accuracy added | Finishing added |
-|---|---|---|---|---|---|
-| Anthony Mantha | 208 | 32 | 17.1 | +1.9 | +13.0 |
-| Cole Caufield | 386 | 51 | 36.9 | −1.4 | +15.5 |
-| Morgan Geekie | 271 | 38 | 23.9 | +0.4 | +13.6 |
-
-Almost all of the gap comes from finishing; accuracy rarely moves more than ±3 goals. That's the expected pattern, and it's also exactly where shooter skill and goalie quality get mixed together (see below).
-
----
-
-## Surprising Findings
-
-- **A rebound one second after the first shot almost never goes in.** Scoring rate on net, by seconds after a teammate's shot on goal:
-
-  | Seconds after | 0 s | 1 s | 2 s | 3 s |
-  |---|---|---|---|---|
-  | Scoring rate | 2.2% | 5.5% | 24.7% | 40.3% |
-
-  Same-second "rebounds" are mostly jabs at a puck the goalie already has covered, plus some logging-timing noise. The model learns this through the `t` and `1[t ≤ 1]` terms, so a 1-second rebound in the app scores low. That isn't a bug.
-- **Shots right off a faceoff are low-value.** Only 2.0% of those on net go in, against 9.9% for "none". Most are low-percentage releases straight off the draw, at a goalie who is already set.
-- **"Rush" shots also score less than other shots from the same spot:** 6.0% on net overall. The public feed has no zone-entry data, so a "rush" here only means "live play outside the zone ≤ 4 s before". That can't tell an odd-man rush from a lone carrier shooting off the entry. Separating the two needs tracking data.
-- **Behind-the-net values are rough estimates.** Only about 1.3% of shots come from there, so the model has little to go on.
 
 ## Limitations
 
